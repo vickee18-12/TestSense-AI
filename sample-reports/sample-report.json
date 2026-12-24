@@ -1,0 +1,101 @@
+
+{
+  "config": {
+    "rootDir": "tests",
+    "version": "1.0.0"
+  },
+  "suites": [
+    {
+      "title": "E-commerce Application",
+      "file": "tests/ecommerce.spec.js",
+      "suites": [
+        {
+          "title": "Login Tests",
+          "file": "tests/ecommerce.spec.js",
+          "specs": [
+            {
+              "title": "should login with valid credentials",
+              "ok": true,
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "expected",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "passed",
+                      "duration": 1250
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "should search for a product",
+              "ok": false,
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "unexpected",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "failed",
+                      "duration": 30000,
+                      "error": {
+                        "message": "Test timeout of 30000ms exceeded. Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Search' })",
+                        "stack": "Error: Test timeout of 30000ms exceeded\n    at tests/ecommerce.spec.js:24:35"
+                      },
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "test-results/search-test/failure.png"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "test-results/search-test/trace.zip"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cart Tests",
+          "file": "tests/cart.spec.js",
+          "specs": [
+            {
+              "title": "should add a product to the cart",
+              "ok": true,
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "expected",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "passed",
+                      "duration": 2100
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "expected": 2,
+    "unexpected": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "duration": 33350
+  }
+}
