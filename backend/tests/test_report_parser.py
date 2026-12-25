@@ -265,3 +265,67 @@ def test_parse_actual_baseline_report():
     assert result["total_executions"] > 0
     assert isinstance(result["tests"], list)
     assert isinstance(result["summary"], dict)
+
+
+def test_parser_classifies_failure_errors():
+    from app.services.report_parser import parse_report
+
+    report_data = {
+        "config": {"version": "1.66.1"},
+        "stats": {"unexpected": 1},
+        "suites": [
+            {
+                "title": "Search Tests",
+                "specs": [
+                    {
+                        "title": "Search product",
+                        "file": "tests/search.spec.js",
+                        "tests": [
+                            {
+                                "projectName": "chromium",
+                                "expectedStatus": "passed",
+                                "status": "unexpected",
+                                "results": [
+                                    {
+                                        "status": "failed",
+                                        "retry": 0,
+                                        "duration": 30000,
+                                        "errors": [
+                                            {
+                                                "message": (
+                                                    "TimeoutError: locator.click: "
+                                                    "Timeout 30000ms exceeded."
+                                                )
+                                            }
+                                        ],
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+                "suites": [],
+            }
+        ],
+    }
+
+    import json
+    from pathlib import Path
+
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        report_path = Path(temp_dir) / "report.json"
+        report_path.write_text(
+            json.dumps(report_data),
+            encoding="utf-8",
+        )
+
+        result = parse_report(report_path)
+
+    attempt = result["tests"][0]["attempts"][0]
+
+    assert attempt["status"] == "failed"
+    assert len(attempt["errors"]) == 1
+    assert len(attempt["failure_analysis"]) == 1
+    assert attempt["failure_analysis"][0]["category"] == "TIMEOUT"

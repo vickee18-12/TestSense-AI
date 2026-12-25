@@ -1,7 +1,7 @@
 
 import json
 from pathlib import Path
-
+from app.services.failure_classifier import classify_failure
 
 def load_report(report_path: str | Path) -> dict:
     """
@@ -120,16 +120,26 @@ def extract_test_executions(specs: list) -> list:
                 "attempts": []
             }
 
+            
             for attempt in attempts:
                 if not isinstance(attempt, dict):
                     continue
+
+                normalized_errors = extract_errors(attempt.get("errors", []))
+
+                failure_analysis = [
+                    classify_failure(error.get("message"))
+                    for error in normalized_errors
+                ]
 
                 execution["attempts"].append({
                     "status": attempt.get("status"),
                     "retry": attempt.get("retry", 0),
                     "duration_ms": attempt.get("duration", 0),
-                    "errors": extract_errors(attempt.get("errors", []))
+                    "errors": normalized_errors,
+                    "failure_analysis": failure_analysis,
                 })
+
 
             executions.append(execution)
 
