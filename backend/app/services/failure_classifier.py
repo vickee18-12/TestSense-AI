@@ -1,6 +1,4 @@
-
 import re
-
 
 FAILURE_RULES = [
     {
@@ -62,6 +60,8 @@ FAILURE_RULES = [
         "patterns": [
             r"internal server error",
             r"application error",
+            r"application crashed",
+            r"application.*unexpected exception",
             r"http[/ ]5\d\d",
             r"status code 5\d\d",
             r"unhandled exception",
