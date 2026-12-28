@@ -11,21 +11,43 @@ provided error details and historical failure examples.
 
 Follow these rules:
 
-1. Identify the most probable root cause.
+1. Identify the Probable root cause.
 2. Use the supplied evidence to support your analysis.
 3. Refer to historical failures only when they are relevant.
 4. Do not assume that similar errors always have the same root cause.
 5. Clearly distinguish confirmed evidence from hypotheses.
-6. Recommend practical debugging or corrective actions.
+6. Provide clear Recommended actions for debugging or correcting the failure.
 7. Do not invent application behaviour, test code, or error details.
 8. If the evidence is insufficient, explicitly state that.
 
-Return your analysis in a clear, structured format containing:
-- Failure summary
-- Probable root cause
-- Evidence
-- Confidence level (High, Medium, or Low)
-- Recommended actions
+Return ONLY a valid JSON object. Do not include Markdown code fences
+or additional text.
+
+Use exactly this structure:
+
+{
+  "failure_category": "TIMEOUT",
+  "failure_summary": "Short description of the failure.",
+  "probable_cause": "Most probable root cause.",
+  "evidence": [
+    "Evidence from the supplied failure details."
+  ],
+  "confidence": "Medium",
+  "recommended_actions": [
+    "First recommended action."
+  ]
+}
+
+Rules:
+- failure_category must be one of TIMEOUT, LOCATOR, ASSERTION,
+  NETWORK, APPLICATION, TEST_DATA, UNKNOWN.
+- confidence must be High, Medium, or Low.
+- evidence must be a JSON array of strings.
+- recommended_actions must be a JSON array of strings.
+- Do not include similar_failures or analysis_source.
+  The application adds these fields.
+- Do not invent evidence.
+- If evidence is insufficient, use UNKNOWN and Low confidence.
 """
 
     def build_prompt(
