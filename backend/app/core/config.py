@@ -1,9 +1,7 @@
-
 import os
 from dataclasses import dataclass
 
 from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -28,6 +26,10 @@ class Settings:
     local_embedding_model: str
     openai_api_key: str | None
     openai_embedding_model: str
+    llm_provider: str
+    ollama_model: str
+    ollama_base_url: str
+    openai_llm_model: str
 
 
 def get_settings() -> Settings:
@@ -36,18 +38,17 @@ def get_settings() -> Settings:
             "EMBEDDING_PROVIDER",
             "local",
         ).lower(),
-
         local_embedding_model=get_env_value(
             "LOCAL_EMBEDDING_MODEL",
             "sentence-transformers/all-MiniLM-L6-v2",
         ),
-
-        openai_api_key=(
-            os.getenv("OPENAI_API_KEY", "").strip() or None
-        ),
-
+        openai_api_key=(os.getenv("OPENAI_API_KEY", "").strip() or None),
         openai_embedding_model=get_env_value(
             "OPENAI_EMBEDDING_MODEL",
             "text-embedding-3-small",
         ),
+        llm_provider=get_env_value("LLM_PROVIDER", "local").lower(),
+        ollama_model=get_env_value("OLLAMA_MODEL", "llama3.1:8b"),
+        ollama_base_url=get_env_value("OLLAMA_BASE_URL", "http://localhost:11434"),
+        openai_llm_model=get_env_value("OPENAI_LLM_MODEL", "gpt-4o-mini"),
     )
