@@ -329,3 +329,106 @@ def test_parser_classifies_failure_errors():
     assert len(attempt["errors"]) == 1
     assert len(attempt["failure_analysis"]) == 1
     assert attempt["failure_analysis"][0]["category"] == "TIMEOUT"
+
+
+def test_extract_test_executions_supports_singular_error_object():
+
+    specs = [
+        {
+            "title": "Search product",
+            "file": "tests/search.spec.js",
+            "tests": [
+                {
+                    "projectName": "chromium",
+                    "expectedStatus": "passed",
+                    "status": "unexpected",
+                    "results": [
+                        {
+                            "status": "failed",
+                            "retry": 0,
+                            "duration": 30000,
+                            "error": {
+                                "message": (
+                                    "Test timeout of 30000ms exceeded. "
+                                    "Locator.click: Timeout 30000ms exceeded."
+                                ),
+                                "stack": (
+                                    "Error: Test timeout exceeded\n"
+                                    "at tests/search.spec.js:24:35"
+                                )
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+
+    executions = extract_test_executions(specs)
+
+    attempt = executions[0]["attempts"][0]
+
+    assert len(attempt["errors"]) == 1
+
+    assert "Locator.click" in attempt["errors"][0]["message"]
+
+    assert "tests/search.spec.js" in attempt["errors"][0]["stack"]
+
+    assert len(attempt["failure_analysis"]) == 1
+
+    assert attempt["failure_analysis"][0]["category"] == "TIMEOUT"
+
+
+
+def test_collect_specs_inherits_file_from_parent_suite():
+
+    from app.services.report_parser import collect_specs
+
+    suites = [
+        {
+            "title": "Root Suite",
+            "file": "tests/ecommerce.spec.js",
+            "suites": [
+                {
+                    "title": "Login Suite",
+                    "specs": [
+                        {
+                            "title": "should login",
+                            "tests": [],
+                        }
+                    ],
+                }
+            ],
+        }
+    ]
+
+    specs = collect_specs(suites)
+
+    assert len(specs) == 1
+    assert specs[0]["file"] == "tests/ecommerce.spec.js"
+
+
+def test_collect_specs_prefers_nearest_parent_file():
+
+    from app.services.report_parser import collect_specs
+
+    suites = [
+        {
+            "file": "tests/ecommerce.spec.js",
+            "suites": [
+                {
+                    "file": "tests/cart.spec.js",
+                    "specs": [
+                        {
+                            "title": "should add product",
+                            "tests": [],
+                        }
+                    ],
+                }
+            ],
+        }
+    ]
+
+    specs = collect_specs(suites)
+
+    assert specs[0]["file"] == "tests/cart.spec.js"

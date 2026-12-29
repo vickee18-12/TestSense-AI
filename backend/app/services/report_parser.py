@@ -44,16 +44,9 @@ def load_report(report_path: str | Path) -> dict:
 
     return report
 
-
-def collect_specs(suites: list) -> list:
+def collect_specs(suites: list, parent_file: str | None = None) -> list:
     """
-    Recursively collect all test specs from Playwright suites.
-
-    Args:
-        suites: List of Playwright suite objects.
-
-    Returns:
-        A flat list containing all discovered specs.
+    Recursively collect test specs while preserving their source file.
     """
 
     all_specs = []
@@ -62,19 +55,29 @@ def collect_specs(suites: list) -> list:
         if not isinstance(suite, dict):
             continue
 
-        # Collect specs directly inside the current suite.
+        # Use the current suite's file, or inherit from its parent.
+        current_file = suite.get("file") or parent_file
+
         specs = suite.get("specs", [])
 
         if isinstance(specs, list):
             for spec in specs:
                 if isinstance(spec, dict):
-                    all_specs.append(spec)
+                    spec_with_file = {
+                        **spec,
+                        "file": spec.get("file") or current_file,
+                    }
+                    all_specs.append(spec_with_file)
 
-        # Recursively process nested suites.
         nested_suites = suite.get("suites", [])
 
         if isinstance(nested_suites, list):
-            all_specs.extend(collect_specs(nested_suites))
+            all_specs.extend(
+                collect_specs(
+                    nested_suites,
+                    parent_file=current_file,
+                )
+            )
 
     return all_specs
 
@@ -125,7 +128,20 @@ def extract_test_executions(specs: list) -> list:
                 if not isinstance(attempt, dict):
                     continue
 
-                normalized_errors = extract_errors(attempt.get("errors", []))
+                # Support both Playwright's singular "error" object
+                # and the existing "errors" list format.
+
+                raw_errors = attempt.get("errors", [])
+
+                if not isinstance(raw_errors, list):
+                    raw_errors = []
+
+                single_error = attempt.get("error")
+
+                if isinstance(single_error, (dict, str)):
+                    raw_errors = [single_error, *raw_errors]
+
+                normalized_errors = extract_errors(raw_errors)
 
                 failure_analysis = [
                     classify_failure(error.get("message"))
