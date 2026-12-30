@@ -109,6 +109,22 @@ class ChromaVectorStore:
     def count(self) -> int:
         return self.collection.count()
 
+    def reset_collection(self) -> None:
+        """
+        Delete and recreate the failure collection.
+
+        This removes all previously indexed failure documents
+        while preserving other collections in the database.
+        """
+        collection_name = self.collection.name
+
+        self.client.delete_collection(name=collection_name)
+
+        self.collection = self.client.get_or_create_collection(
+            name=collection_name,
+            metadata={"hnsw:space": "cosine"},
+    )
+
     def close(self) -> None:
         """
         Release the underlying ChromaDB client resources.

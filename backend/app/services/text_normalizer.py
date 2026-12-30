@@ -40,6 +40,15 @@ NORMALIZATION_RULES = [
     ),
 ]
 
+ANSI_ESCAPE_PATTERN = re.compile(
+    r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])"
+)
+
+# Handles ANSI sequences whose ESC character was replaced
+# with the Unicode replacement character (�).
+CORRUPTED_ANSI_PATTERN = re.compile(
+    r"\uFFFD\[[0-?]*[ -/]*[@-~]"
+)
 
 def normalize_text(text: str | None) -> str:
     """
@@ -53,7 +62,7 @@ def normalize_text(text: str | None) -> str:
     if not isinstance(text, str) or not text.strip():
         return ""
 
-    normalized_text = text
+    normalized_text = strip_ansi_codes(text)
 
     for pattern, replacement in NORMALIZATION_RULES:
         normalized_text = re.sub(
@@ -63,3 +72,10 @@ def normalize_text(text: str | None) -> str:
         )
 
     return normalized_text
+
+
+def strip_ansi_codes(text: str) -> str:
+    """Remove actual and corrupted ANSI formatting sequences."""
+    text = ANSI_ESCAPE_PATTERN.sub("", text)
+    text = CORRUPTED_ANSI_PATTERN.sub("", text)
+    return text
