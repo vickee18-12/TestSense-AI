@@ -7,3 +7,4 @@ chromadb == 1.5.9
 sentence-transformers == 6.3.0
 openai == 3.76.1
 python-dotenv == 1.2.4
+python-multipart == 0.0.37

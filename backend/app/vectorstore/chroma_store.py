@@ -108,3 +108,9 @@ class ChromaVectorStore:
 
     def count(self) -> int:
         return self.collection.count()
+
+    def close(self) -> None:
+        """
+        Release the underlying ChromaDB client resources.
+        """
+        self.client.close()
